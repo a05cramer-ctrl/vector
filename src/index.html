@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VECTOR. Do math with coins.</title>
+<meta name="description" content="$PEPE − frog + dog = ? Every live Solana coin's PFP is a vector. Add and subtract words and coins, land on the real coin, buy it in one tap.">
+<meta name="theme-color" content="#0A0A0C">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://huggingface.co">
+<meta property="og:title" content="VECTOR. Do math with coins.">
+<meta property="og:description" content="$PEPE − frog + dog = ? Land on the real coin. Buy it in one tap.">
+<meta property="og:image" content="{{SITE_URL}}og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{SITE_URL}}og.jpg">
+{{OG_URL}}
+<style>{{CSS}}</style>
+<script>{{HEAD_JS}}</script>
+<script src="config.js"></script>
+<script>{{CFG_FALLBACK}}</script>
+</head>
+<body>
+<div class="intro-layer" id="intro" aria-hidden="true">
+  <svg class="intro-svg" id="introSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+    <g id="iGrid"></g>
+    <g class="ivec" id="iv1"><line/><polygon/><text>$PEPE</text></g>
+    <g class="ivec neg" id="iv2"><line/><polygon/><text>− frog</text></g>
+    <g class="ivec" id="iv3"><line/><polygon/><text>+ dog</text></g>
+    <g class="ivec res" id="iv4"><line/><polygon/></g>
+    <circle id="iOrigin" r="7"/>
+  </svg>
+  <div class="imark" id="imark">{{MARK}}</div>
+  <button class="intro-skip" id="introSkip" type="button">Skip</button>
+</div>
+
+<header class="nav rv" style="--d:0">
+  <a class="brand" href="./" aria-label="VECTOR"><span class="brand-mark" id="brandMark">{{MARK}}</span><span>VECTOR</span></a>
+  <nav class="links">
+    <a href="#yours">Your picture</a><a href="#how">How it works</a>
+    <button class="ca" id="caChip" type="button" hidden><span class="ca-k">CA</span><span id="caShort"></span></button>
+    <a id="navX" target="_blank" rel="noopener" hidden>X</a>
+    <a class="buyv" id="navBuy" target="_blank" rel="noopener" hidden>Buy $VECTOR</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
+  <h1 class="rv" style="--d:1">Do math with coins.</h1>
+  <p class="lead rv" style="--d:2">Every live Solana coin's PFP is a vector. Add and subtract words and coins, and land on the real coin that answer is.</p>
+
+  <div class="calc rv" style="--d:3" id="calc">
+    <form class="expr" id="exprForm" autocomplete="off">
+      <input id="expr" spellcheck="false" aria-label="Expression" placeholder="$PEPE − frog + dog">
+      <button type="submit" class="eq" id="eqBtn" aria-label="Solve">=</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <div class="examples" id="examples"><span class="k">Try</span><span class="ex-sk"></span><span class="ex-sk"></span><span class="ex-sk"></span></div>
+    <p class="status mono" id="status"></p>
+
+    <div class="answer" id="answer" hidden>
+      <div class="best" id="best"></div>
+      <div class="runners" id="runners"></div>
+    </div>
+  </div>
+</section>
+
+<section class="yours rv-s" id="yours">
+  <div class="sec-h"><h2>Do math with your own picture.</h2><p>Drop any picture: your face, your dog, your desk. It becomes a vector like every PFP. Then <span class="mono">you − human + frog</span> lands on a real coin. Holders of 1,000,000 $VECTOR only.</p></div>
+  <div class="yours-box" id="yoursBox">
+    <div class="gate" id="gate">
+      <p id="gateMsg">Connect a wallet that holds 1,000,000 $VECTOR.</p>
+      <div class="wallets" id="wallets"></div>
+    </div>
+    <label class="drop" id="drop" hidden>
+      <input type="file" id="file" accept="image/*" hidden>
+      <span id="dropMsg">Drop a picture or click to pick one</span>
+      <img id="dropImg" alt="" hidden>
+    </label>
+  </div>
+</section>
+
+<section class="how rv-s" id="how">
+  <div class="sec-h"><h2>How it works</h2><p>The math runs in your browser. Nothing you type or drop leaves your device.</p></div>
+  <ol class="steps">
+    <li><b>Every coin becomes a vector</b><span>Each hour the coins on Jupiter's live trending, top-traded and organic lists go through CLIP, OpenAI's open image model, which turns each PFP into 512 numbers. <span class="mono" id="idxLine"></span></span></li>
+    <li><b>Words become vectors too</b><span>CLIP puts words in the same space as pictures, so "frog" points where frog pictures are.</span></li>
+    <li><b>Add, subtract, look around</b><span>The sum lands somewhere. The closest live coin is the answer, scored by how close it is.</span></li>
+    <li><b>Buy it</b><span>One tap swaps SOL for the answer through Jupiter, straight from your wallet.</span></li>
+  </ol>
+</section>
+</main>
+
+<footer class="foot">
+  <span class="brand-mark sm">{{MARK}}</span>
+  <span>VECTOR</span>
+  <a id="footBuy" target="_blank" rel="noopener" hidden>pump.fun</a>
+  <a id="footX" target="_blank" rel="noopener" hidden>X</a>
+  <span class="dim">Coin data: Jupiter. Model: CLIP ViT-B/32 via transformers.js.</span>
+</footer>
+<div class="toast" id="toast" hidden></div>
+<script>{{INTRO_JS}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

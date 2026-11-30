@@ -1,0 +1,18 @@
+{
+  "name": "vector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource/geist-mono": "^5.3.0",
+    "esbuild": "^0.24.0"
+  }
+}

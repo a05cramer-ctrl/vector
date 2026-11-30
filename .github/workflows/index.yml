@@ -1,0 +1,40 @@
+name: coin index
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/index.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: coin-index
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            scripts/node_modules
+            scripts/.cache
+          key: index-${{ hashFiles('scripts/package.json') }}
+      - run: npm i --no-audit --no-fund
+        working-directory: scripts
+      - run: node scripts/build-index.mjs
+      - name: commit
+        run: |
+          git config user.name "vector-index"
+          git config user.email "vector-index@users.noreply.github.com"
+          git add dist/index.json
+          git diff --cached --quiet && exit 0
+          git commit -m "index: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main
+          git push origin HEAD:main
