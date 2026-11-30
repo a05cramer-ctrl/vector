@@ -26,7 +26,7 @@ jobs:
             scripts/node_modules
             scripts/.cache
           key: index-${{ hashFiles('scripts/package.json') }}
-      - run: npm i --no-audit --no-fund
+      - run: npm i --no-audit --no-fund --onnxruntime-node-install-cuda=skip
         working-directory: scripts
       - run: node scripts/build-index.mjs
       - name: commit
