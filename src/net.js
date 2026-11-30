@@ -130,8 +130,6 @@ export const CLIP_DTYPE = "q8";
 export const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.0";
 // Words are embedded as this sentence, the way CLIP was trained.
 export const TEXT_TEMPLATE = (w) => "a picture of " + w;
-// Word terms are scaled by this when coins are in the sum, so "− frog + dog" can move a PFP (measured: 1.5 gave PEPE−frog+dog = WIF).
-export const WORD_WEIGHT = 1.5;
 // The coin index the hourly GitHub Action writes.
 export const INDEX_URL = "index.json";
 // Holding this many $VECTOR unlocks math on your own picture.

@@ -23,13 +23,16 @@ export function parse(expr) {
   return terms;
 }
 
+// A coin's ticker without a leading $ (some coins put it in their symbol).
+export const sym = (c) => String(c.s).replace(/^\$+/, "");
+
 // Index coin lookup by $SYMBOL (case-insensitive, most liquid wins) or by mint.
 export function findCoin(index, key) {
   const k = String(key).toLowerCase();
   let best = null;
   for (const c of index) {
     if (c.m === key) return c;
-    if (c.s.toLowerCase() === k && (!best || (c.liq || 0) > (best.liq || 0))) best = c;
+    if (sym(c).toLowerCase() === k && (!best || (c.liq || 0) > (best.liq || 0))) best = c;
   }
   return best;
 }
@@ -53,6 +56,25 @@ export function combine(terms, wordWeight) {
     for (let i = 0; i < dim; i++) out[i] += w * t.vec[i];
   }
   return normalize(out);
+}
+
+// Term-by-term scoring. Each term scores every coin by cosine similarity; the scores are turned into z-scores
+// (how far above the average coin) so a picture term and a word term count the same; then they are added with their signs.
+// Measured Nov 30 on 265 live coins: DOGE − dog + cat = MEW, POPCAT − cat + dog = Bonk, WIF − dog + cat = ZCAT, MEW − cat + frog = BOME.
+export function zscores(a) {
+  let m = 0; for (const x of a) m += x; m /= a.length || 1;
+  let v = 0; for (const x of a) v += (x - m) * (x - m);
+  const sd = Math.sqrt(v / (a.length || 1)) || 1;
+  return a.map((x) => (x - m) / sd);
+}
+export function rank(index, terms, exclude = [], n = 3) {
+  const total = new Array(index.length).fill(0);
+  for (const t of terms) {
+    const z = zscores(index.map((c) => dot(c.vec, t.vec)));
+    for (let i = 0; i < z.length; i++) total[i] += t.sign * z[i];
+  }
+  const skip = new Set(exclude);
+  return index.map((coin, i) => ({ coin, score: total[i] })).filter((r) => !skip.has(r.coin.m)).sort((a, b) => b.score - a.score).slice(0, n);
 }
 
 // -> top n [{coin, score}] excluding the coins in the expression
@@ -82,7 +104,7 @@ export function encodeVec(v) {
 export function format(terms, index) {
   return terms.map((t, i) => {
     const op = i === 0 ? (t.sign < 0 ? "− " : "") : t.sign < 0 ? " − " : " + ";
-    if (t.kind === "coin") { const c = index && findCoin(index, t.key); return op + "$" + (c ? c.s : t.key); }
+    if (t.kind === "coin") { const c = index && findCoin(index, t.key); return op + "$" + (c ? sym(c) : t.key); }
     return op + t.text;
   }).join("");
 }

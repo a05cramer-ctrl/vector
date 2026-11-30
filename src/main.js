@@ -1,4 +1,4 @@
-import { parse, findCoin, combine, nearest, decodeVec, format } from "./math.js";
+import { parse, findCoin, rank, decodeVec, format, sym } from "./math.js";
 import { loadText, loadImage } from "./clip.js";
 import { startWalletDiscovery, wallets, connect, canSign, signAndSend } from "./wallet.js";
 import { buildSwap, assemble, quoteFromBuild, RateLimited } from "./swap/jupiter.js";
@@ -6,7 +6,7 @@ import { getRpc } from "./rpcClient.js";
 import { bytesToB64 } from "./util/tx.js";
 import { short } from "./util/format.js";
 import {
-  INDEX_URL, WORD_WEIGHT, HOLD_UNLOCK, BUY_DEFAULT_SOL, BUY_SLIPPAGE_BPS, BUY_UNITS, WSOL_MINT, LAMPORTS_PER_SOL,
+  INDEX_URL, HOLD_UNLOCK, BUY_DEFAULT_SOL, BUY_SLIPPAGE_BPS, BUY_UNITS, WSOL_MINT, LAMPORTS_PER_SOL,
   CONFIRM_TRIES, CONFIRM_POLL_MS, SOLSCAN_TX, X_INTENT, RPC_COMMITMENT,
 } from "./net.js";
 
@@ -22,10 +22,7 @@ for (const [id, url] of [["navX", cfg.X], ["footX", cfg.X], ["navBuy", cfg.BUY],
 
 // ---- the index
 let index = [], indexAt = null;
-const EXAMPLES = [
-  "$PEPE − frog + dog", "$DOGE − dog + cat", "$PEPE − frog + duck", "$WIF − dog + cat", "$BONK − dog + frog", "$POPCAT − cat + dog",
-  "$MEW − cat + frog", "$PNUT − squirrel + dog", "$MOODENG − hippo + cat", "$FARTCOIN − fart + money", "$PEPE + sunglasses", "$DOGE + crown",
-];
+const EXAMPLES = ["$DOGE − dog + cat", "$POPCAT − cat + dog", "$WIF − dog + cat", "$MEW − cat + frog", "$PEPE − frog + cat", "$BONK − dog + frog"];
 async function loadIndex() {
   const r = await fetch(INDEX_URL + "?t=" + Math.floor(Date.now() / 300000), { cache: "no-cache" });
   if (!r.ok) throw new Error("index " + r.status);
@@ -50,7 +47,7 @@ function renderChips() {
     if (isPicWord(t)) return op + `<span class="chip coin"><img src="${pic.url}" alt="">you</span>`;
     if (t.kind === "coin") {
       const c = index.length ? findCoin(index, t.key) : null;
-      if (c) return op + `<span class="chip coin"><img src="${esc(c.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">$${esc(c.s)}</span>`;
+      if (c) return op + `<span class="chip coin"><img src="${esc(c.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">$${esc(sym(c))}</span>`;
       return op + `<span class="chip miss" title="Not on the live lists right now">$${esc(t.key)}</span>`;
     }
     return op + `<span class="chip word">${esc(t.text)}</span>`;
@@ -90,9 +87,8 @@ async function solve() {
       terms.filter((t) => t.kind === "word").forEach((t, i) => (t.vec = vs[i]));
     }
     if (id !== solving) return;
-    const v = combine(terms, WORD_WEIGHT);
     const exclude = terms.filter((t) => t.coin).map((t) => t.coin.m);
-    const top = nearest(index, v, exclude, 3);
+    const top = rank(index, terms, exclude, 3);
     status("");
     showAnswer(terms, top);
   } catch (e) {
@@ -114,21 +110,21 @@ function showAnswer(terms, top) {
     <div class="res">
       <img class="pfp" src="${esc(c.i)}" alt="" referrerpolicy="no-referrer">
       <div class="meta">
-        <b class="sym">$${esc(c.s)}</b>
+        <b class="sym">$${esc(sym(c))}</b>
         <span class="nm">${esc(c.n)}</span>
-        <span class="nums mono">mcap ${money(c.mc)} · liq ${money(c.liq)} · closeness ${(b.score * 100).toFixed(1)}</span>
+        <span class="nums mono">mcap ${money(c.mc)} · liq ${money(c.liq)} · fit ${b.score.toFixed(2)}</span>
         <span class="mint mono" title="${esc(c.m)}">${esc(short(c.m, 6, 6))}</span>
       </div>
     </div>
     <div class="buy">
       <label class="amt"><input id="amt" inputmode="decimal" value="${BUY_DEFAULT_SOL}"><span>SOL</span></label>
-      <button class="go" id="buyBtn" type="button">Buy $${esc(c.s)}</button>
+      <button class="go" id="buyBtn" type="button">Buy $${esc(sym(c))}</button>
       <button class="ghost" id="postBtn" type="button">Post it</button>
       <a class="ghost" href="https://gmgn.ai/sol/token/${esc(c.m)}" target="_blank" rel="noopener">Chart</a>
     </div>
     <div class="walletpick" id="buyWallets" hidden></div>
     <p class="buymsg mono" id="buyMsg"></p>`;
-  $("runners").innerHTML = rest.map((r) => `<button type="button" class="runner" data-m="${esc(r.coin.m)}"><img src="${esc(r.coin.i)}" alt="" referrerpolicy="no-referrer"><b>$${esc(r.coin.s)}</b><span class="mono">${(r.score * 100).toFixed(1)}</span></button>`).join("");
+  $("runners").innerHTML = rest.map((r) => `<button type="button" class="runner" data-m="${esc(r.coin.m)}"><img src="${esc(r.coin.i)}" alt="" referrerpolicy="no-referrer"><b>$${esc(sym(r.coin))}</b><span class="mono">${r.score.toFixed(2)}</span></button>`).join("");
   $("runners").querySelectorAll(".runner").forEach((el) => (el.onclick = () => {
     const pick = top.find((r) => r.coin.m === el.dataset.m);
     showAnswer(terms, [pick, ...top.filter((r) => r !== pick)]);
@@ -136,7 +132,7 @@ function showAnswer(terms, top) {
   $("buyBtn").onclick = () => buy(c);
   $("postBtn").onclick = () => {
     const site = cfg.SITE || location.origin;
-    const text = `${shown} = $${c.s}\n\n${site}`;
+    const text = `${shown} = $${sym(c)}\n\n${site}`;
     window.open(X_INTENT + "?text=" + encodeURIComponent(text), "_blank", "noopener");
   };
 }
@@ -168,7 +164,7 @@ async function buy(c) {
     const sig = await signAndSend(session.wallet, tx, (bytes) => getRpc().call("sendTransaction", [bytesToB64(bytes), { encoding: "base64", skipPreflight: true, maxRetries: 3 }]));
     msg("Sent. Waiting for Solana…");
     const out = await waitFor(sig, q.lastValidBlockHeight);
-    if (out.landed && !out.err) $("buyMsg").innerHTML = `Bought $${esc(c.s)}. <a href="${SOLSCAN_TX}${sig}" target="_blank" rel="noopener">View on Solscan</a>`;
+    if (out.landed && !out.err) $("buyMsg").innerHTML = `Bought $${esc(sym(c))}. <a href="${SOLSCAN_TX}${sig}" target="_blank" rel="noopener">View on Solscan</a>`;
     else if (out.err) $("buyMsg").innerHTML = `The swap failed on chain (price moved past slippage). No coins bought. <a href="${SOLSCAN_TX}${sig}" target="_blank" rel="noopener">Solscan</a>`;
     else msg("Not confirmed yet. Check your wallet in a minute.");
   } catch (e) {
@@ -251,7 +247,7 @@ $("drop").addEventListener("drop", (e) => { e.preventDefault(); $("drop").classL
 // ---- start
 loadIndex().catch(() => status("The coin index did not load. Refresh in a moment."));
 // warm the text model in the background so the first = is fast
-setTimeout(() => loadText(progress).then(() => (modelReady = true)).catch(() => {}), 1200);
+setTimeout(() => loadText(progress).then(() => { modelReady = true; if (/^Loading CLIP/.test($("status").textContent)) status(""); }).catch(() => status("")), 1200);
 
 const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
 document.querySelectorAll(".rv-s").forEach((el) => { if (io && el.getBoundingClientRect().top > innerHeight) { el.classList.add("pre"); io.observe(el); } });
