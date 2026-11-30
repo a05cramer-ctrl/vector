@@ -64,6 +64,7 @@ function progress(p) {
 }
 let solving = 0;
 async function solve() {
+  renderChips();
   const terms = parse($("expr").value);
   if (!terms.length) return status("Type something like $PEPE − frog + dog.");
   if (!index.length) return status("The coin index has not loaded. Refresh in a moment.");
