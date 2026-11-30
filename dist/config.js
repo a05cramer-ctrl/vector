@@ -1,2 +1,2 @@
 // VECTOR site config. Fill CA, X, BUY, CHART, SITE at launch; nothing else needs a rebuild.
-window.VECTOR_CFG={NAME:"VECTOR",TICKER:"VECTOR",CA:"",CHAIN:"solana",PAD:"pump.fun",X:"",BUY:"",CHART:"",SITE:"",RPC:["https://solana-rpc.publicnode.com"]};
+window.VECTOR_CFG={NAME:"VECTOR",TICKER:"VECTOR",CA:"7v2eZNYTek9MkK5uoqSi1UMFdALBmvK4MjoqES5Gpump",CHAIN:"solana",PAD:"pump.fun",X:"https://x.com/vectormathsol",BUY:"https://pump.fun/coin/7v2eZNYTek9MkK5uoqSi1UMFdALBmvK4MjoqES5Gpump",CHART:"https://gmgn.ai/sol/token/7v2eZNYTek9MkK5uoqSi1UMFdALBmvK4MjoqES5Gpump",SITE:"https://vectormath.fun",RPC:["https://solana-rpc.publicnode.com"]};
